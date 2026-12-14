@@ -1,7 +1,7 @@
 {
   "name": "rechnung-ueberweisen",
   "title": "Rechnung überweisen",
-  "description": "Zahlungsdaten lokal aus einer im Finder ausgewählten PDF-Rechnung erkennen und prüfen",
+  "description": "Zahlungsdaten aus PDF-Rechnungen im Finder, Apple Mail, Paperless-ngx und GiroCodes in Apple Fotos lokal erkennen, prüfen und an simplesend übergeben",
   "icon": "transfer-icon.png",
   "author": "donleonardo",
   "license": "MIT",
@@ -43,6 +43,20 @@
       "subtitle": "PDF-Anhänge aus Apple Mail",
       "description": "PDF-Rechnungen aus den gemeinsamen Posteingängen von Apple Mail analysieren",
       "mode": "view",
+      "icon": "transfer-icon.png"
+    },
+    {
+      "name": "girocode-aus-fotos",
+      "title": "Rechnung aus GiroCode/Fotos",
+      "description": "Markiertes Foto lokal lesen und Überweisung für simplesend vorbereiten",
+      "mode": "view",
+      "keywords": [
+        "QR",
+        "SEPA",
+        "Überweisung",
+        "GiroCode"
+      ],
+      "subtitle": "GiroCode aus Apple Fotos",
       "icon": "transfer-icon.png"
     }
   ],

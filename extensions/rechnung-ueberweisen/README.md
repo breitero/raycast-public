@@ -1,10 +1,14 @@
 # Rechnung überweisen — Raycast extension
 
-A macOS Raycast extension that extracts payment details from PDF invoices selected in **Finder**, retrieved from **Paperless-ngx**, or selected as attachments in **Apple Mail**. It prepares a **prefilled SEPA transfer draft in simplebanking / simplesend**. It does **not** submit or authorize payments.
+A macOS Raycast extension that extracts payment details from PDF invoices selected in **Finder**, retrieved from **Paperless-ngx**, or selected as attachments in **Apple Mail**. It also reads a GiroCode from a photo selected in **Apple Photos**. It prepares a **prefilled SEPA transfer draft in simplebanking / simplesend**. It does **not** submit or authorize payments.
 
 > **Language:** The Raycast interface is currently in German. This README is in English for contributors.
 
-## What's new in v0.8.0
+## What's new in v0.9.0
+
+Select a photo of a GiroCode in Apple Photos and run **Rechnung aus GiroCode/Fotos**. Review the decoded payment details in the same form used for PDF invoices.
+
+## Previous changes in v0.8.0
 
 - **Apple Mail integration:** Browse PDF attachments from the combined inbox across configured Mail accounts, with one entry per PDF attachment.
 - **Faster initial Mail listing:** Scan the latest 30 messages first; load 100 more messages on demand. Actual speed depends on the mailbox and device.
@@ -13,11 +17,12 @@ A macOS Raycast extension that extracts payment details from PDF invoices select
 - **Improved amount recognition:** Recognize common EUR formats such as `267,40 €`, `267,40 EUR`, and `EUR 267,40`; prioritize payment totals over incidental amounts.
 - **Regression-tested workflows:** Finder, Paperless-ngx, and Apple Mail all use the same editable invoice review form.
 
-Version 0.7.0 introduced optional Paperless-ngx integration. The Finder workflow remains available without either optional integration.
+Version 0.7.0 introduced optional Paperless-ngx integration. The Finder workflow remains available without any optional integration.
 
 ## Features
 
 - Read a selected PDF directly from Finder.
+- Scan a GiroCode in a selected photo locally using Apple Vision.
 - Search invoices in a self-hosted Paperless-ngx instance (optional).
 - Browse PDF attachments in Apple Mail's combined inbox (optional); load older messages on demand.
 - Prioritize valid SEPA/EPC payment QR codes when available.
@@ -32,10 +37,12 @@ Version 0.7.0 introduced optional Paperless-ngx integration. The Finder workflow
 
 - macOS and [Raycast](https://www.raycast.com/)
 - Node.js and npm to build the extension
-- Swift / Xcode Command Line Tools for the local PDF helper
+- Swift / Xcode Command Line Tools for the local PDF and photo helpers
 - [simplebanking](https://github.com/klotzbrocken/simplebanking) with working simplesend support and permission to accept external transfer drafts
 - **Optional:** Apple Mail, configured with at least one mail account, for the Mail command
 - **Optional:** Paperless-ngx and an API token for the Paperless command
+
+- **Optional:** Apple Photos and macOS Automation permission for the photo command
 
 ## Installation
 
@@ -67,6 +74,15 @@ Restart simplebanking after changing this preference. A working simplesend entit
 6. Select the debit account, verify all details, and explicitly authorize the transfer **in simplebanking**.
 
 The extension **never executes a bank transfer by itself**.
+
+## Usage: Apple Photos
+
+1. Select one image containing a SEPA payment QR code (GiroCode) in Photos on your Mac. If you took it on your iPhone, wait until the image is available on the Mac.
+2. Run **Rechnung aus GiroCode/Fotos** in Raycast. Allow access to Photos when prompted.
+3. Check the recipient, IBAN, amount and reference against the invoice. Enter the amount if the code omits it.
+4. Choose **In simplesend öffnen** and review the draft and debit account in simplesend.
+
+Photos exports a temporary copy. Apple Vision reads the QR code locally. The extension removes the copy after scanning and leaves the original unchanged. If it finds multiple distinct GiroCodes, crop the image to one code and retry. The photo command does not use OCR to infer missing payment details.
 
 ## Usage: Apple Mail
 
@@ -119,10 +135,13 @@ Depending on the installed simplebanking version, launching a stopped app may al
 ```text
 rechnung-ueberweisen/
 ├── assets/
+│   ├── girofoto.swift               # Local QR detection with Vision
 │   ├── extract.swift                 # PDFKit, Vision, PDF unlocking, Keychain
 │   ├── command-icon.png
 │   └── transfer-icon.png
 ├── src/
+│   ├── girocode-aus-fotos.tsx       # Photos selection and temporary export
+│   ├── girofoto.ts                  # GiroCode decoding
 │   ├── extract.ts                    # Payment-data parsing and candidate ranking
 │   ├── rechnung-ueberweisen.tsx      # Invoice form and simplesend handoff
 │   ├── rechnung-aus-paperless.tsx    # Paperless-ngx search and download

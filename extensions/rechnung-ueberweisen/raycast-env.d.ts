@@ -24,6 +24,8 @@ declare namespace Preferences {
 }
   /** Preferences accessible in the `rechnung-aus-mail` command */
   export type RechnungAusMail = ExtensionPreferences & {}
+  /** Preferences accessible in the `girocode-aus-fotos` command */
+  export type GirocodeAusFotos = ExtensionPreferences & {}
 }
 
 declare namespace Arguments {
@@ -33,5 +35,7 @@ declare namespace Arguments {
   export type RechnungAusPaperless = {}
   /** Arguments passed to the `rechnung-aus-mail` command */
   export type RechnungAusMail = {}
+  /** Arguments passed to the `girocode-aus-fotos` command */
+  export type GirocodeAusFotos = {}
 }
 

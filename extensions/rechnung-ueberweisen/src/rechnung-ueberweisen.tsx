@@ -77,8 +77,9 @@ function AlternativePicker({
   );
 }
 
-export function InvoiceForm({ sourceFilePath, sourceFilename, deleteOnUnmount = false }: {
+export function InvoiceForm({ sourceGiroPhoto, sourceFilePath, sourceFilename, deleteOnUnmount = false }: {
   sourceFilePath?: string;
+  sourceGiroPhoto?: { recipient: string; iban: string; amount: string; purpose: string };
   sourceFilename?: string;
   deleteOnUnmount?: boolean;
 }) {
@@ -158,6 +159,15 @@ export function InvoiceForm({ sourceFilePath, sourceFilename, deleteOnUnmount = 
     let active = true;
     async function load() {
       try {
+        if (sourceGiroPhoto) {
+          setFilename("Apple Fotos · GiroCode · Empfänger, IBAN und Betrag prüfen");
+          setRecipient(sourceGiroPhoto.recipient);
+          setIban(sourceGiroPhoto.iban);
+          setAmount(sourceGiroPhoto.amount);
+          setPurpose(sourceGiroPhoto.purpose);
+          setLoading(false);
+          return;
+        }
         let pdfPathToRead = sourceFilePath;
         if (!pdfPathToRead) {
           const selected = await getSelectedFinderItems();
@@ -180,7 +190,7 @@ export function InvoiceForm({ sourceFilePath, sourceFilename, deleteOnUnmount = 
       active = false;
       // Kein Unmount-Cleanup: könnte laufenden Swift-Aufruf unterbrechen.
     };
-  }, [sourceFilePath, sourceFilename, deleteOnUnmount]);
+  }, [sourceFilePath, sourceFilename, deleteOnUnmount, sourceGiroPhoto]);
 
   function paymentText(): string {
     return [
@@ -276,7 +286,7 @@ export function InvoiceForm({ sourceFilePath, sourceFilename, deleteOnUnmount = 
           )}
           <Action title="Nur Zahlungsdaten kopieren" icon={Icon.CopyClipboard} onAction={copyPayment} />
           <ActionPanel.Section>
-            <Action title="Erkannten PDF-Text kopieren" icon={Icon.Document} onAction={() => Clipboard.copy(invoice?.text ?? "")} />
+            {!sourceGiroPhoto && <Action title="Erkannten PDF-Text kopieren" icon={Icon.Document} onAction={() => Clipboard.copy(invoice?.text ?? "")} />}
           </ActionPanel.Section>
         </ActionPanel>
       }

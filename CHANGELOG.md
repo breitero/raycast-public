@@ -2,6 +2,18 @@
 
 All notable changes to this Raycast extension are documented here.
 
+## [0.9.0] — 2026-12-14
+
+### Added
+
+- **Rechnung aus GiroCode/Fotos** reads a GiroCode from one image selected in Apple Photos using Apple Vision.
+- The existing review form lets you check and edit payment details before opening a draft in simplesend.
+- The command reports missing or ambiguous GiroCodes and removes the temporary image after processing.
+
+### Tested
+
+- Manually verified the Apple Photos workflow on macOS through the handoff to simplesend.
+
 ## [0.8.0] — 2026-11-09
 
 ### Added
